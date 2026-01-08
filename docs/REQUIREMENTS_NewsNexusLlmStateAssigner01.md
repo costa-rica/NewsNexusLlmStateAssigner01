@@ -12,7 +12,7 @@ NAME_APP=NewsNexusLlmStateAssigner01
 TARGET_ARTICLE_STATE_REVIEW_COUNT=100
 PATH_TO_LOGS=/Users/nick/Documents/_project_resources/
 NAME_DB=newsnexus10.db
-PATH_TO_DATABASE=/Users/nick/Documents/_databases/NewsNexus10/
+PATH_DATABASE=/Users/nick/Documents/_databases/NewsNexus10/
 KEY_OPEN_AI=sk-SECRET
 
 # optional

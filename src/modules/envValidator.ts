@@ -5,7 +5,7 @@ export interface Config {
   TARGET_ARTICLE_STATE_REVIEW_COUNT: number;
   PATH_TO_LOGS: string;
   NAME_DB: string;
-  PATH_TO_DATABASE: string;
+  PATH_DATABASE: string;
   KEY_OPEN_AI: string;
   NODE_ENV: string;
   PROMPT_ID?: number;
@@ -18,7 +18,7 @@ export function validateEnvironment(): Config {
     "TARGET_ARTICLE_STATE_REVIEW_COUNT",
     "PATH_TO_LOGS",
     "NAME_DB",
-    "PATH_TO_DATABASE",
+    "PATH_DATABASE",
     "KEY_OPEN_AI",
   ];
 
@@ -39,7 +39,7 @@ export function validateEnvironment(): Config {
     ),
     PATH_TO_LOGS: process.env.PATH_TO_LOGS!,
     NAME_DB: process.env.NAME_DB!,
-    PATH_TO_DATABASE: process.env.PATH_TO_DATABASE!,
+    PATH_DATABASE: process.env.PATH_DATABASE!,
     KEY_OPEN_AI: process.env.KEY_OPEN_AI!,
     NODE_ENV: process.env.NODE_ENV || "development",
   };

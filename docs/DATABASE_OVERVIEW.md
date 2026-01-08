@@ -78,7 +78,7 @@ The package inherits environment variables from the consuming application. No `.
 
 Required environment variables:
 
-- `PATH_TO_DATABASE`: Directory path for the database file (e.g., `/Users/nick/_databases/NewsNexus10/`)
+- `PATH_DATABASE`: Directory path for the database file (e.g., `/Users/nick/_databases/NewsNexus10/`)
 - `NAME_DB`: Database filename (e.g., `newsnexus10.db`)
 
 #### Creating Database Schema
@@ -182,7 +182,7 @@ export { sequelize, Example };
 
 - **Database Type**: SQLite (via Sequelize ORM)
 - **Environment Variables**:
-  - `PATH_TO_DATABASE`: Directory path for database file
+  - `PATH_DATABASE`: Directory path for database file
   - `NAME_DB`: Database filename
 - **No .env file required**: Inherits environment from importing application
 

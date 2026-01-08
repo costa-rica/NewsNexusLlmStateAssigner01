@@ -31,22 +31,18 @@ You will be provided with:
 
 ### If the events occurred in the United States:
 
-```json
 {
-  "occuredInTheUS": true,
-  "reasoning": "<brief explanation citing specific evidence from the article>",
-  "state": "<full U.S. state name spelled out>"
+"occuredInTheUS": true,
+"reasoning": "<brief explanation citing specific evidence from the article>",
+"state": "<full U.S. state name spelled out>"
 }
-```
 
 ### If the events did not occur in the United States:
 
-```json
 {
-  "occuredInTheUS": false,
-  "reasoning": "<brief explanation citing specific evidence from the article>"
+"occuredInTheUS": false,
+"reasoning": "<brief explanation citing specific evidence from the article>"
 }
-```
 
 ### Article Title
 
