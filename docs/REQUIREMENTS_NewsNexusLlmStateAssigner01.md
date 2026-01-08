@@ -16,7 +16,8 @@ PATH_DATABASE=/Users/nick/Documents/_databases/NewsNexus10/
 KEY_OPEN_AI=sk-SECRET
 
 # optional
-PROMPT_ID
+PROMPT_ID=1
+PATH_TO_SAVE_CHATGPT_RESPONSES=/Users/nick/Documents/_project_resources/NewsNexus10/state-assigner-chatgpt-responses/
 ```
 
 ## Requirements
@@ -64,3 +65,9 @@ The prompt sample is in the src/templates/prompt.md file.
 The microservice will have a `--test` argument that will direct the microservice to run a test. The test will use the articles in the tests/articles directory. The microservice will use the `--load-prompt` argument to load the prompt from the templates directory. The microservice will use the `--test` argument to run the test.
 
 In some cases the run command will be `node index.js --test --load-prompt`.
+
+### Save ChatGPT Resposnes
+
+The microservice will have a `--save-chatgpt-responses` argument that will direct the microservice to save the ChatGPT responses to a file. The file will be saved in the directory path found in the .env file `PATH_TO_SAVE_CHATGPT_RESPONSES`. If the argument is used but the .env file does not have a `PATH_TO_SAVE_CHATGPT_RESPONSES` variable, the microservice will return an error and stop. If the argument is not used, the microservice will not save the ChatGPT responses.
+
+- Filename format: `response-{articleId}-{timestamp}.json`
