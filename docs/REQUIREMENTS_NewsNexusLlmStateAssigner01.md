@@ -12,7 +12,7 @@ NAME_APP=NewsNexusLlmStateAssigner01
 TARGET_ARTICLE_STATE_REVIEW_COUNT=100
 PATH_TO_LOGS=/Users/nick/Documents/_project_resources/
 NAME_DB=newsnexus10.db
-PATH_DATABASE=/Users/nick/Documents/_databases/NewsNexus10/
+PATH_TO_DATABASE=/Users/nick/Documents/_databases/NewsNexus10/
 KEY_OPEN_AI=sk-SECRET
 
 # optional
@@ -52,7 +52,7 @@ To load a prompt the microservice will use an `--load-prompt=<promptFileName>` a
 
 The request to the ChatGPT API will use the "gpt-4o-mini" model.
 
-On if a valid response is recieved, meaning the response is a valid JSON object, the microservice will update the ArticleStateContracts02 table with the matching stateId, articleId, promptId, reasoning and the . If the response is not a valid JSON object, the microservice will stop processing articles and return an error.
+On if a valid response is recieved, meaning the response is a valid JSON object, the microservice will update the ArticleStateContracts02 table with the matching stateId, articleId, promptId, reasoning and the entityWhoCategorizesId. If the response is not a valid JSON object, the microservice will stop processing articles and return an error.
 
 If a valid JSON response is given with a occuredInTheUS value of true, the microservice will use the state value to look up the state id in the States table and update the ArticleStateContracts02 table with the matching stateId. The microservice will look up the state in the `name` column first but if the name is not found, it will look up the state in the `abbreviation` column.
 
