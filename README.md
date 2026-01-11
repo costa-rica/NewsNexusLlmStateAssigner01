@@ -69,6 +69,16 @@ Usage Examples
 
 `npm run build && node dist/index.js --test --load-prompt=prompt.md`
 
+- This test will render a SQL error due to the test data article ID not existing in the database. Ex:
+
+```
+]: Found state: Minnesota (id: 24)
+]: Failed to save ArticleStateContract02 for article 1: SequelizeForeignKeyConstraintError: SQLITE_CONSTRAINT: FOREIGN KEY constraint failed
+]: Failed to process article 1: SequelizeForeignKeyConstraintError: SQLITE_CONSTRAINT: FOREIGN KEY constraint failed
+]: Stopping processing due to error (--skip-chatgpt-errors not set)
+]: Application error: SequelizeForeignKeyConstraintError: SQLITE_CONSTRAINT: FOREIGN KEY constraint failed
+```
+
 # Production mode
 
 `npm start`

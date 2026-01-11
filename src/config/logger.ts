@@ -1,83 +1,109 @@
 import winston from "winston";
 import path from "path";
 
-// Validate required environment variables
-const requiredEnvVars = ["NODE_ENV", "NAME_APP", "PATH_TO_LOGS"];
-const missingVars = requiredEnvVars.filter((varName) => !process.env[varName]);
+// ============================================================================
+// Environment Variable Validation
+// ============================================================================
 
-if (missingVars.length > 0) {
-  console.error(
-    `FATAL ERROR: Missing required environment variable(s): ${missingVars.join(", ")}`
-  );
-  process.exit(1);
+const requiredEnvVars = ["NODE_ENV", "NAME_APP", "PATH_TO_LOGS"] as const;
+
+for (const envVar of requiredEnvVars) {
+  if (!process.env[envVar]) {
+    console.error(
+      `FATAL ERROR: Required environment variable ${envVar} is not set`
+    );
+    process.exit(1);
+  }
 }
 
-const NODE_ENV = process.env.NODE_ENV!;
-const NAME_APP = process.env.NAME_APP!;
-const PATH_TO_LOGS = process.env.PATH_TO_LOGS!;
-const LOG_MAX_SIZE = parseInt(process.env.LOG_MAX_SIZE || "5") * 1024 * 1024; // Convert MB to bytes
-const LOG_MAX_FILES = parseInt(process.env.LOG_MAX_FILES || "5");
+// ============================================================================
+// Environment Variable Extraction
+// ============================================================================
 
-// Determine log level based on environment
-let logLevel: string;
-if (NODE_ENV === "development") {
-  logLevel = "debug";
-} else {
-  logLevel = "info";
-}
+const NODE_ENV = process.env.NODE_ENV as string;
+const NAME_APP = process.env.NAME_APP as string;
+const PATH_TO_LOGS = process.env.PATH_TO_LOGS as string;
 
-// Configure log format
+// Optional variables with defaults
+const LOG_MAX_SIZE_MB = parseInt(process.env.LOG_MAX_SIZE || "5", 10);
+const LOG_MAX_FILES = parseInt(process.env.LOG_MAX_FILES || "5", 10);
+
+// Convert MB to bytes for Winston
+const LOG_MAX_SIZE_BYTES = LOG_MAX_SIZE_MB * 1024 * 1024;
+
+// ============================================================================
+// Log Level Configuration
+// ============================================================================
+
+const getLogLevel = (): string => {
+  switch (NODE_ENV) {
+    case "development":
+      return "debug";
+    case "testing":
+    case "production":
+      return "info";
+    default:
+      return "info";
+  }
+};
+
+// ============================================================================
+// Winston Format Configuration
+// ============================================================================
+
 const logFormat = winston.format.combine(
   winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
   winston.format.errors({ stack: true }),
   winston.format.printf(({ timestamp, level, message, stack }) => {
-    const logMessage = `${timestamp} [${level.toUpperCase()}]: ${message}`;
-    return stack ? `${logMessage}\n${stack}` : logMessage;
+    if (stack) {
+      return `${timestamp} [${level.toUpperCase()}]: ${message}\n${stack}`;
+    }
+    return `${timestamp} [${level.toUpperCase()}]: ${message}`;
   })
 );
 
-// Configure transports based on environment
+// ============================================================================
+// Transport Configuration
+// ============================================================================
+
 const transports: winston.transport[] = [];
 
-if (NODE_ENV === "development") {
-  // Development: Console only
+// Console transport for development and testing modes
+if (NODE_ENV === "development" || NODE_ENV === "testing") {
   transports.push(
     new winston.transports.Console({
       format: winston.format.combine(winston.format.colorize(), logFormat),
-    })
-  );
-} else if (NODE_ENV === "testing") {
-  // Testing: Console AND file
-  transports.push(
-    new winston.transports.Console({
-      format: winston.format.combine(winston.format.colorize(), logFormat),
-    })
-  );
-  transports.push(
-    new winston.transports.File({
-      filename: path.join(PATH_TO_LOGS, `${NAME_APP}.log`),
-      format: logFormat,
-      maxsize: LOG_MAX_SIZE,
-      maxFiles: LOG_MAX_FILES,
-    })
-  );
-} else if (NODE_ENV === "production") {
-  // Production: File only
-  transports.push(
-    new winston.transports.File({
-      filename: path.join(PATH_TO_LOGS, `${NAME_APP}.log`),
-      format: logFormat,
-      maxsize: LOG_MAX_SIZE,
-      maxFiles: LOG_MAX_FILES,
     })
   );
 }
 
-// Create and export logger
-export const logger = winston.createLogger({
-  level: logLevel,
-  transports,
+// File transport for testing and production modes
+if (NODE_ENV === "testing" || NODE_ENV === "production") {
+  const logFilePath = path.join(PATH_TO_LOGS, `${NAME_APP}.log`);
+
+  transports.push(
+    new winston.transports.File({
+      filename: logFilePath,
+      maxsize: LOG_MAX_SIZE_BYTES,
+      maxFiles: LOG_MAX_FILES,
+      tailable: true,
+      format: logFormat,
+    })
+  );
+}
+
+// ============================================================================
+// Logger Instance Creation
+// ============================================================================
+
+const logger = winston.createLogger({
+  level: getLogLevel(),
+  transports: transports,
+  exitOnError: false,
 });
 
-// Log initialization
-logger.info(`Logger initialized in ${NODE_ENV} mode`);
+// ============================================================================
+// Export Logger
+// ============================================================================
+
+export { logger };
