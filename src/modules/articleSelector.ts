@@ -50,7 +50,7 @@ export async function selectArticles(
 
     const articles = await Article.findAll({
       where: whereClause,
-      order: [["id", "ASC"]],
+      order: [["id", "DESC"]],
       limit: targetCount,
     });
 

@@ -100,7 +100,7 @@ state-assigner-chatgpt-responses/
 **Production Mode:**
 1. Queries both `ArticleStateContracts` and `ArticleStateContracts02` tables for all article IDs with existing state assignments
 2. Combines and deduplicates IDs from both tables
-3. Selects articles (ordered by ID ascending) that don't have assignments in either table
+3. Selects articles (ordered by ID descending, highest first) that don't have assignments in either table
 4. Limits selection to `TARGET_ARTICLE_STATE_REVIEW_COUNT`
 5. Before ChatGPT analysis, double-checks both tables and skips if assignment exists
 
