@@ -1,5 +1,5 @@
 import { logger } from "../config/logger";
-import { State, ArticleStateContract02 } from "newsnexus10db";
+import { State, ArticleStateContract02, ArticleStateContract } from "newsnexus10db";
 import { ChatGptClient, ChatGptResponse } from "./chatGptClient";
 import { ArticleData } from "./articleSelector";
 
@@ -32,6 +32,31 @@ export async function processArticles(
       logger.info(
         `Processing article ${article.id} (${stats.totalProcessed}/${articles.length})`
       );
+
+      // Check if article already has a state assignment in either table
+      const existingContract02 = await ArticleStateContract02.findOne({
+        where: { articleId: article.id },
+      });
+
+      const existingContract = await ArticleStateContract.findOne({
+        where: { articleId: article.id },
+      });
+
+      if (existingContract02) {
+        logger.info(
+          `Article ${article.id} already has a state assignment (ArticleStateContracts02 id: ${existingContract02.id}). Skipping.`
+        );
+        stats.skipped++;
+        continue;
+      }
+
+      if (existingContract) {
+        logger.info(
+          `Article ${article.id} already has a state assignment (ArticleStateContracts id: ${existingContract.id}). Skipping.`
+        );
+        stats.skipped++;
+        continue;
+      }
 
       // Get ChatGPT analysis
       const response = await chatGptClient.analyzeArticle(
@@ -82,7 +107,7 @@ async function saveArticleStateContract(
     let stateId: number | null = null;
 
     // If occurred in the US, look up state ID
-    if (response.occuredInTheUS && response.state) {
+    if (response.occuredInTheUS && response.state && response.state.trim() !== "") {
       const stateName = response.state.trim();
       logger.info(`Looking up state: ${stateName}`);
 
@@ -100,13 +125,17 @@ async function saveArticleStateContract(
 
       if (!state) {
         logger.warn(
-          `State not found in database: ${stateName}. Skipping article ${articleId}`
+          `State not found in database: ${stateName}. Saving article ${articleId} with stateId=null`
         );
-        throw new Error(`State not found: ${stateName}`);
+        stateId = null;
+      } else {
+        stateId = state.id;
+        logger.info(`Found state: ${state.name} (id: ${stateId})`);
       }
-
-      stateId = state.id;
-      logger.info(`Found state: ${state.name} (id: ${stateId})`);
+    } else if (response.occuredInTheUS && (!response.state || response.state.trim() === "")) {
+      logger.warn(
+        `Article ${articleId}: occuredInTheUS=true but no state provided. Saving with stateId=null`
+      );
     }
 
     // Create ArticleStateContract02 record

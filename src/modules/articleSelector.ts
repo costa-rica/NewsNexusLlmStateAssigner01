@@ -3,6 +3,7 @@ import {
   Article,
   ArticleContent,
   ArticleStateContract02,
+  ArticleStateContract,
 } from "newsnexus10db";
 import { Op } from "sequelize";
 
@@ -18,22 +19,33 @@ export async function selectArticles(
   try {
     logger.info(`Selecting up to ${targetCount} articles for processing`);
 
-    // Get all article IDs that have human-approved state assignments
-    const approvedArticleIds = await ArticleStateContract02.findAll({
-      where: { isHumanApproved: true },
+    // Get all article IDs that have state assignments in ArticleStateContracts02
+    const contract02ArticleIds = await ArticleStateContract02.findAll({
       attributes: ["articleId"],
       raw: true,
     });
 
-    const approvedIds = approvedArticleIds.map((row: any) => row.articleId);
+    // Get all article IDs that have state assignments in ArticleStateContracts (old table)
+    const contractArticleIds = await ArticleStateContract.findAll({
+      attributes: ["articleId"],
+      raw: true,
+    });
+
+    // Combine and deduplicate article IDs from both tables
+    const assignedIds = [
+      ...contract02ArticleIds.map((row: any) => row.articleId),
+      ...contractArticleIds.map((row: any) => row.articleId),
+    ];
+    const uniqueAssignedIds = [...new Set(assignedIds)];
+
     logger.info(
-      `Found ${approvedIds.length} articles with human-approved state assignments`
+      `Found ${uniqueAssignedIds.length} articles with existing state assignments (${contract02ArticleIds.length} in ArticleStateContracts02, ${contractArticleIds.length} in ArticleStateContracts)`
     );
 
-    // Find articles that don't have human-approved state assignments
+    // Find articles that don't have any state assignments
     const whereClause: any = {};
-    if (approvedIds.length > 0) {
-      whereClause.id = { [Op.notIn]: approvedIds };
+    if (uniqueAssignedIds.length > 0) {
+      whereClause.id = { [Op.notIn]: uniqueAssignedIds };
     }
 
     const articles = await Article.findAll({
