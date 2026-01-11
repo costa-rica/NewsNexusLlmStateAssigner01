@@ -79,15 +79,6 @@ export class ChatGptClient {
         throw new Error("Invalid response: missing 'reasoning' field");
       }
 
-      if (
-        parsedResponse.occuredInTheUS === true &&
-        !parsedResponse.state
-      ) {
-        throw new Error(
-          "Invalid response: 'state' field required when occuredInTheUS is true"
-        );
-      }
-
       logger.info(
         `ChatGPT analysis complete for article ${articleId}: occuredInTheUS=${parsedResponse.occuredInTheUS}`
       );

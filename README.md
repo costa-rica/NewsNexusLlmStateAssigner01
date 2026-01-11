@@ -43,6 +43,7 @@ Before Testing
 
 Your .env file needs to be updated with these required variables:
 
+```
 # Required
 
 NAME_APP=NewsNexusLlmStateAssigner01
@@ -58,14 +59,15 @@ NODE_ENV=development
 PROMPT_ID=1
 PATH_TO_SAVE_CHATGPT_RESPONSES=/Users/nick/Documents/\_project_resources/NewsNexus10/
 state-assigner-chatgpt-responses/
+```
 
-Usage Examples
+## Usage Examples
 
-# Test mode with test articles
+### Test mode with test articles
 
 `npm run test`
 
-# Test mode with prompt loading
+### Test mode with prompt loading
 
 `npm run build && node dist/index.js --test --load-prompt=prompt.md`
 
@@ -79,14 +81,30 @@ Usage Examples
 ]: Application error: SequelizeForeignKeyConstraintError: SQLITE_CONSTRAINT: FOREIGN KEY constraint failed
 ```
 
-# Production mode
+### Production mode
 
 `npm start`
 
-# Production with error skipping
+### Production with error skipping
 
 `npm run build && node dist/index.js --skip-chatgpt-errors`
 
-# Save ChatGPT responses
+### Save ChatGPT responses
 
 `npm run build && node dist/index.js --save-chatgpt-responses`
+
+## Workflow
+
+### Article Selection
+
+**Production Mode:**
+1. Queries both `ArticleStateContracts` and `ArticleStateContracts02` tables for all article IDs with existing state assignments
+2. Combines and deduplicates IDs from both tables
+3. Selects articles (ordered by ID ascending) that don't have assignments in either table
+4. Limits selection to `TARGET_ARTICLE_STATE_REVIEW_COUNT`
+5. Before ChatGPT analysis, double-checks both tables and skips if assignment exists
+
+**Test Mode:**
+- Loads articles from `tests/articles/*.md` files (bypasses database selection)
+
+### ChatGPT Integration
