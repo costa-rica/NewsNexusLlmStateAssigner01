@@ -62,7 +62,10 @@ async function main() {
       articles = loadTestArticles();
     } else {
       logger.info("Running in PRODUCTION mode");
-      articles = await selectArticles(config.TARGET_ARTICLE_STATE_REVIEW_COUNT);
+      articles = await selectArticles(
+        config.TARGET_ARTICLE_STATE_REVIEW_COUNT,
+        config.TARGET_ARTICLE_THRESHOLD_DAYS_OLD
+      );
     }
 
     if (articles.length === 0) {

@@ -3,6 +3,7 @@ import { logger } from "../config/logger";
 export interface Config {
   NAME_APP: string;
   TARGET_ARTICLE_STATE_REVIEW_COUNT: number;
+  TARGET_ARTICLE_THRESHOLD_DAYS_OLD: number;
   PATH_TO_LOGS: string;
   NAME_DB: string;
   PATH_DATABASE: string;
@@ -16,6 +17,7 @@ export function validateEnvironment(): Config {
   const requiredVars = [
     "NAME_APP",
     "TARGET_ARTICLE_STATE_REVIEW_COUNT",
+    "TARGET_ARTICLE_THRESHOLD_DAYS_OLD",
     "PATH_TO_LOGS",
     "NAME_DB",
     "PATH_DATABASE",
@@ -35,6 +37,10 @@ export function validateEnvironment(): Config {
     NAME_APP: process.env.NAME_APP!,
     TARGET_ARTICLE_STATE_REVIEW_COUNT: parseInt(
       process.env.TARGET_ARTICLE_STATE_REVIEW_COUNT!,
+      10
+    ),
+    TARGET_ARTICLE_THRESHOLD_DAYS_OLD: parseInt(
+      process.env.TARGET_ARTICLE_THRESHOLD_DAYS_OLD!,
       10
     ),
     PATH_TO_LOGS: process.env.PATH_TO_LOGS!,

@@ -14,10 +14,17 @@ export interface ArticleData {
 }
 
 export async function selectArticles(
-  targetCount: number
+  targetCount: number,
+  thresholdDaysOld: number
 ): Promise<ArticleData[]> {
   try {
     logger.info(`Selecting up to ${targetCount} articles for processing`);
+
+    // Calculate the cutoff date for article age filtering
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - thresholdDaysOld);
+    const cutoffDateString = cutoffDate.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+    logger.info(`Filtering articles published on or after ${cutoffDateString} (within ${thresholdDaysOld} days)`);
 
     // Get all article IDs that have state assignments in ArticleStateContracts02
     const contract02ArticleIds = await ArticleStateContract02.findAll({
@@ -47,6 +54,9 @@ export async function selectArticles(
     if (uniqueAssignedIds.length > 0) {
       whereClause.id = { [Op.notIn]: uniqueAssignedIds };
     }
+
+    // Add date filter to only select articles within the threshold
+    whereClause.publishedDate = { [Op.gte]: cutoffDateString };
 
     const articles = await Article.findAll({
       where: whereClause,
